@@ -14,9 +14,37 @@ form button + a, form button + button { margin-left: 0.4rem; }
 }
 .brand:hover { color: var(--pico-primary-hover, #0055aa); }
 
+.dashboard-grid article { text-align: center; }
+.back-link { margin-top: -0.5rem; margin-bottom: 1rem; }
+form button + a.form-cancel,
+a.form-cancel {
+  display: block;
+  width: 75%;
+  margin-top: 0.5rem;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  padding: 0.55rem 0.9rem;
+  font-size: 0.9rem;
+  text-align: center;
+}
+.run-page { text-align: center; }
+.run-page dl { display: inline-block; text-align: left; }
+.dashboard-count {
+  display: block;
+  font-size: 3.5rem;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  margin: 0.5rem 0;
+}
+.dashboard-count:hover { text-decoration: underline; }
+
 header nav ul:last-of-type a {
   font-size: 0.85rem;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  color: var(--pico-muted-color, #555);
+  color: var(--pico-primary, #003366);
+}
+header nav ul:last-of-type a:hover {
+  color: var(--pico-primary-hover, #0055aa);
 }

@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 {% block title %}Run #{{ run.id }}{% endblock %}
 {% block content %}
+<p class="back-link"><a href="/">← Back to dashboard</a></p>
+<div class="run-page">
 <h1>Run #{{ run.id }}</h1>
 <dl>
   <dt>Report</dt><dd>{{ run.report.name }}</dd>
@@ -10,9 +12,9 @@
   <dt>Finished</dt><dd>{{ run.finished_at or "—" }}</dd>
 </dl>
 {% if run.status == "success" %}
-<a href="/reports/runs/{{ run.id }}/download" role="button">Download output</a>
+<p><a href="/reports/runs/{{ run.id }}/download" role="button">Download output</a></p>
 {% elif run.error %}
 <article><strong>Error:</strong> <code>{{ run.error }}</code></article>
 {% endif %}
-<p><a href="/">← Back to dashboard</a></p>
+</div>
 {% endblock %}

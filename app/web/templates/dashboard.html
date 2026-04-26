@@ -3,20 +3,18 @@
 {% block content %}
 <h1>Dashboard</h1>
 
-<section class="grid">
+<section class="grid dashboard-grid">
   <article>
     <header><strong>Reports</strong></header>
-    <p>{{ reports|length }} configured</p>
-    <a href="/reports" role="button" class="secondary">Manage</a>
+    <a href="/reports" class="dashboard-count">{{ reports|length }}</a>
   </article>
   <article>
     <header><strong>Schedules</strong></header>
-    <p>{{ schedules|length }} configured</p>
-    <a href="/schedules" role="button" class="secondary">Manage</a>
+    <a href="/schedules" class="dashboard-count">{{ schedules|length }}</a>
   </article>
   <article>
     <header><strong>Data sources</strong></header>
-    <a href="/data-sources" role="button" class="secondary">Manage</a>
+    <a href="/data-sources" class="dashboard-count">{{ data_sources|length }}</a>
   </article>
 </section>
 
