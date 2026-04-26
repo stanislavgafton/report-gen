@@ -19,5 +19,5 @@ def get_connector(data_source: DataSource) -> Connector:
     if data_source.kind == "file":
         from app.connectors.file import FileConnector
 
-        return FileConnector(data_source.uri)
+        return FileConnector(data_source)
     raise ValueError(f"Unknown data source kind: {data_source.kind}")

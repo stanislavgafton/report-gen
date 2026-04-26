@@ -30,7 +30,11 @@ def run_report(report_id: int, *, triggered_by: str = "manual") -> Run:
         session.refresh(run)
 
         try:
-            df = get_connector(report.data_source).load(report.query)
+            connector = get_connector(report.data_source)
+            df = connector.load(report.query)
+            warns = getattr(connector, "warnings", []) or []
+            if warns:
+                run.warnings = "\n".join(warns)
             out = _output_path(report, run.id)
             title = report.title or report.name
 

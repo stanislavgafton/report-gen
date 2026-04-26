@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Clean: {{ ds.name }}{% endblock %}
+{% block content %}
+<header>
+  <h1>Clean: {{ ds.name }}</h1>
+  <p><code>{{ ds.uri }}</code></p>
+</header>
+
+{% if message %}
+<article class="{{ 'contrast' if message[0] == 'ok' else '' }}">{{ message[1] }}</article>
+{% endif %}
+
+<div class="grid clean-grid">
+  <section>
+    <h2>Cleaning rules</h2>
+    <form method="post" action="/data-sources/{{ ds.id }}/clean">
+      <div class="grid">
+        <label>Encoding
+          <input name="encoding" value="{{ cfg.encoding }}">
+          <small>auto | utf-8 | cp1252 | latin-1</small>
+        </label>
+        <label>Delimiter
+          <input name="delimiter" value="{{ cfg.delimiter }}">
+          <small>auto | , | ; | \t | |</small>
+        </label>
+      </div>
+      <div class="grid">
+        <label>Skip rows (top)
+          <input type="number" min="0" name="skip_rows" value="{{ cfg.skip_rows }}">
+        </label>
+        <label>Header row (after skip)
+          <input type="number" min="0" name="header_row" value="{{ cfg.header_row }}">
+        </label>
+      </div>
+
+      <label>NA tokens (one per line)
+        <textarea name="na_tokens" rows="4">{{ cfg_lines.na_tokens }}</textarea>
+      </label>
+
+      <label>Columns to keep (one per line — empty = keep all)
+        <textarea name="columns_keep" rows="3">{{ cfg_lines.columns_keep }}</textarea>
+      </label>
+
+      <label>Rename (<code>old=new</code> per line, applied before keep)
+        <textarea name="rename" rows="3">{{ cfg_lines.rename }}</textarea>
+      </label>
+
+      <label>Dtypes (<code>col=int|float|date|string</code> per line)
+        <textarea name="dtypes" rows="3">{{ cfg_lines.dtypes }}</textarea>
+      </label>
+
+      <label>Date formats (<code>col=%Y-%m-%d</code> per line, optional)
+        <textarea name="date_formats" rows="2">{{ cfg_lines.date_formats }}</textarea>
+      </label>
+
+      <fieldset>
+        <label><input type="checkbox" name="trim_whitespace" {% if cfg.trim_whitespace %}checked{% endif %}> Trim whitespace</label>
+        <label><input type="checkbox" name="drop_empty_rows" {% if cfg.drop_empty_rows %}checked{% endif %}> Drop fully-empty rows</label>
+        <label><input type="checkbox" name="dedupe_rows" {% if cfg.dedupe_rows %}checked{% endif %}> Drop duplicate rows</label>
+      </fieldset>
+
+      <button type="submit">Save &amp; preview</button>
+      <a href="/data-sources" role="button" class="secondary form-cancel">Cancel</a>
+    </form>
+
+    <form method="post" action="/data-sources/{{ ds.id }}/clean/reset"
+          onsubmit="return confirm('Reset cleaning rules to defaults?')">
+      <button type="submit" class="secondary form-cancel">Reset to defaults</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>Preview (first 20 rows)</h2>
+    {% if error %}
+    <article><strong>Error:</strong> <code>{{ error }}</code></article>
+    {% endif %}
+    {% if warnings %}
+    <article class="warnings">
+      <strong>Warnings</strong>
+      <ul>{% for w in warnings %}<li>{{ w }}</li>{% endfor %}</ul>
+    </article>
+    {% endif %}
+    {% if columns %}
+    <div class="preview-scroll">
+    <table>
+      <thead><tr>{% for c in columns %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% elif not error %}
+    <p><em>No rows.</em></p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

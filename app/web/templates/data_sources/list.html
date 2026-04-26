@@ -30,6 +30,11 @@
       <td><code>{{ ds.uri }}</code></td>
       <td>{{ ds.notes }}</td>
       <td>
+        {% if ds.kind == "file" %}
+        <form method="get" action="/data-sources/{{ ds.id }}/clean" style="display:inline">
+          <button type="submit" class="secondary">Clean</button>
+        </form>
+        {% endif %}
         <form method="post" action="/data-sources/{{ ds.id }}/test" style="display:inline">
           <button type="submit" class="secondary">Test</button>
         </form>

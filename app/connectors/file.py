@@ -3,16 +3,26 @@ from pathlib import Path
 import pandas as pd
 
 from app.config import settings
+from app.connectors import cleaning
+from app.models import DataSource
 
 
 class FileConnector:
-    """Loads a CSV or Excel file uploaded into storage/uploads.
+    """Loads a CSV or Excel file uploaded into storage/uploads, applying the
+    DataSource's cleaning rules.
 
-    `query` may be empty (return entire file) or a pandas expression evaluated
-    against `df` in a restricted namespace (e.g. `df.groupby("cat").sum()`).
+    `query` may be empty (return entire cleaned frame) or a pandas expression
+    evaluated against `df` in a restricted namespace.
     """
 
-    def __init__(self, relative_path: str) -> None:
+    def __init__(self, data_source: DataSource | str) -> None:
+        if isinstance(data_source, DataSource):
+            relative_path = data_source.uri
+            self.cfg = cleaning.merge_config(data_source.cleaning_config)
+        else:
+            relative_path = data_source
+            self.cfg = cleaning.merge_config(None)
+
         if not relative_path:
             raise ValueError("File data source path is empty")
         path = (settings.uploads_dir / relative_path).resolve()
@@ -21,26 +31,27 @@ class FileConnector:
         if not path.exists():
             raise FileNotFoundError(f"Uploaded file missing: {relative_path}")
         self.path = path
+        self.warnings: list[str] = []
 
-    def _read(self) -> pd.DataFrame:
-        suffix = self.path.suffix.lower()
-        if suffix == ".csv":
-            return pd.read_csv(self.path)
-        if suffix in {".xlsx", ".xls"}:
-            return pd.read_excel(self.path)
-        raise ValueError(f"Unsupported file type: {suffix}")
+    def _clean(self) -> pd.DataFrame:
+        df, w1 = cleaning.read_file(self.path, self.cfg)
+        df, w2 = cleaning.apply_rules(df, self.cfg)
+        self.warnings = w1 + w2
+        return df
 
     def load(self, query: str) -> pd.DataFrame:
-        df = self._read()
-        expr = query.strip()
+        df = self._clean()
+        expr = (query or "").strip()
         if not expr:
             return df
-        # Evaluate a pandas expression with `df` as the only name available.
-        # Single-user/local tool — restrict builtins to keep the surface small.
         result = eval(expr, {"__builtins__": {}}, {"df": df, "pd": pd})  # noqa: S307
         if not isinstance(result, pd.DataFrame):
             result = pd.DataFrame(result)
         return result
 
+    def preview(self, n: int = 20) -> tuple[pd.DataFrame, list[str]]:
+        df = self._clean()
+        return df.head(n), list(self.warnings)
+
     def test(self) -> None:
-        self._read()
+        cleaning.read_file(self.path, self.cfg)

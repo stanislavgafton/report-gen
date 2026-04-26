@@ -11,6 +11,12 @@
   <dt>Started</dt><dd>{{ run.started_at }}</dd>
   <dt>Finished</dt><dd>{{ run.finished_at or "—" }}</dd>
 </dl>
+{% if run.warnings %}
+<article class="warnings">
+  <strong>Warnings</strong>
+  <ul>{% for w in run.warnings.split("\n") if w %}<li>{{ w }}</li>{% endfor %}</ul>
+</article>
+{% endif %}
 {% if run.status == "success" %}
 <p><a href="/reports/runs/{{ run.id }}/download" role="button">Download output</a></p>
 {% elif run.error %}

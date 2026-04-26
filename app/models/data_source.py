@@ -14,6 +14,7 @@ class DataSource(Base):
     kind: Mapped[str] = mapped_column(String(16))  # "sql" | "file"
     uri: Mapped[str] = mapped_column(Text, default="")  # SQLAlchemy URL for sql; relative path for file
     notes: Mapped[str] = mapped_column(Text, default="")
+    cleaning_config: Mapped[str] = mapped_column(Text, default="{}")
     created_at: Mapped[datetime] = mapped_column(
         DateTime, default=lambda: datetime.now(timezone.utc)
     )

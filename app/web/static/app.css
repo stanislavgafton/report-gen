@@ -2,6 +2,20 @@ main.container { padding-top: 1.5rem; padding-bottom: 3rem; }
 table code { font-size: 0.85em; }
 form button + a, form button + button { margin-left: 0.4rem; }
 
+.warnings {
+  border-left: 4px solid #d4a017;
+  background: rgba(212, 160, 23, 0.08);
+}
+.warnings ul { margin: 0.4rem 0 0 1.2rem; text-align: left; }
+
+.clean-grid { grid-template-columns: 1fr 1.4fr; gap: 1.5rem; align-items: start; }
+.clean-grid section h2 { margin-top: 0; }
+@media (max-width: 900px) {
+  .clean-grid { grid-template-columns: 1fr; }
+}
+.preview-scroll { overflow-x: auto; max-height: 70vh; }
+.preview-scroll table { font-size: 0.85rem; }
+
 .brand {
   font-family: "Caveat", "Segoe Script", "Comic Sans MS", cursive;
   font-weight: 700;
@@ -17,7 +31,8 @@ form button + a, form button + button { margin-left: 0.4rem; }
 .dashboard-grid article { text-align: center; }
 .back-link { margin-top: -0.5rem; margin-bottom: 1rem; }
 form button + a.form-cancel,
-a.form-cancel {
+a.form-cancel,
+button.form-cancel {
   display: block;
   width: 75%;
   margin-top: 0.5rem;
