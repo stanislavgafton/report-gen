@@ -9,7 +9,7 @@ You define **data sources** (SQL databases or uploaded CSV/Excel files), **repor
 - FastAPI + Jinja2 (server-rendered UI, no JS build)
 - SQLAlchemy + SQLite (metadata store)
 - pandas (data wrangling)
-- WeasyPrint (HTML → PDF), openpyxl (Excel)
+- ReportLab (PDF), openpyxl (Excel)
 - APScheduler (cron-style scheduling, in-process)
 
 ## Setup
@@ -20,8 +20,6 @@ source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -e .
 cp .env.example .env                # adjust SMTP / paths if needed
 ```
-
-> WeasyPrint needs system libraries (Pango, GTK on Windows). See <https://doc.courtbouillon.org/weasyprint/stable/first_steps.html#installation>.
 
 Optional drivers:
 ```bash

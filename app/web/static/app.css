@@ -1,3 +1,22 @@
 main.container { padding-top: 1.5rem; padding-bottom: 3rem; }
 table code { font-size: 0.85em; }
 form button + a, form button + button { margin-left: 0.4rem; }
+
+.brand {
+  font-family: "Caveat", "Segoe Script", "Comic Sans MS", cursive;
+  font-weight: 700;
+  font-size: 2.4rem;
+  line-height: 1;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--pico-primary, #003366);
+  text-decoration: none;
+}
+.brand:hover { color: var(--pico-primary-hover, #0055aa); }
+
+header nav ul:last-of-type a {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--pico-muted-color, #555);
+}

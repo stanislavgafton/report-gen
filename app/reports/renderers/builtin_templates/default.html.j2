@@ -4,10 +4,17 @@
   <meta charset="utf-8">
   <title>{{ title }}</title>
   <style>
-    @page { size: A4; margin: 18mm; }
+    @page {
+      size: A4;
+      margin: 18mm 18mm 22mm;
+      @bottom-center {
+        content: "{{ row_count }} rows \00b7 generated {{ generated_at }}";
+        font: italic 9pt "Helvetica", "Arial", sans-serif;
+        color: #666;
+      }
+    }
     body { font-family: "Helvetica", "Arial", sans-serif; color: #222; font-size: 11pt; }
-    h1 { margin: 0 0 4px; font-size: 22pt; }
-    .meta { color: #666; font-size: 9pt; margin-bottom: 16px; }
+    h1 { margin: 0 0 16px; font-size: 22pt; }
     table { width: 100%; border-collapse: collapse; }
     th, td { padding: 6px 8px; border-bottom: 1px solid #ddd; text-align: left; vertical-align: top; }
     th { background: #f4f4f4; font-weight: 600; }
@@ -16,7 +23,6 @@
 </head>
 <body>
   <h1>{{ title }}</h1>
-  <div class="meta">{{ row_count }} rows &middot; generated {{ generated_at }}</div>
   <table>
     <thead>
       <tr>
