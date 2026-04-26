@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}New report{% endblock %}
+{% block content %}
+<h1>New report</h1>
+{% if not sources %}
+<article>You need to create a data source first.</article>
+{% else %}
+<form method="post" action="/reports/new">
+  <label>Name <input name="name" required></label>
+  <label>Title (shown on report) <input name="title"></label>
+  <label>Data source
+    <select name="data_source_id" required>
+      {% for s in sources %}<option value="{{ s.id }}">{{ s.name }} ({{ s.kind }})</option>{% endfor %}
+    </select>
+  </label>
+  <label>Query
+    <textarea name="query" rows="6"
+      placeholder="SQL: SELECT * FROM orders&#10;File: df.groupby('category').sum()"></textarea>
+    <small>For SQL sources: a SQL query. For file sources: blank for whole file, or a pandas expression on <code>df</code>.</small>
+  </label>
+  <label>Template
+    <select name="template_name">
+      <option value="">(default)</option>
+      {% for t in templates_list %}<option value="{{ t }}">{{ t }}</option>{% endfor %}
+    </select>
+    <small>Drop custom <code>.j2</code> templates into <code>storage/templates/</code>.</small>
+  </label>
+  <label>Output format
+    <select name="output_format">
+      <option value="pdf">PDF</option>
+      <option value="xlsx">Excel</option>
+      <option value="html">HTML</option>
+    </select>
+  </label>
+  <button type="submit">Create</button>
+  <a href="/reports" role="button" class="secondary">Cancel</a>
+</form>
+{% endif %}
+{% endblock %}

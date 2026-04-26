@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}New SQL source{% endblock %}
+{% block content %}
+<h1>New SQL data source</h1>
+<form method="post" action="/data-sources/new">
+  <label>Name <input name="name" required></label>
+  <input type="hidden" name="kind" value="sql">
+  <label>SQLAlchemy URI
+    <input name="uri" placeholder="sqlite:///./sample/sample.db" required>
+    <small>e.g. <code>sqlite:///./sample/sample.db</code>, <code>postgresql+psycopg2://user:pass@host/db</code></small>
+  </label>
+  <label>Notes <input name="notes"></label>
+  <button type="submit">Create</button>
+  <a href="/data-sources" role="button" class="secondary">Cancel</a>
+</form>
+{% endblock %}

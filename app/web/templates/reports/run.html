@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Run #{{ run.id }}{% endblock %}
+{% block content %}
+<h1>Run #{{ run.id }}</h1>
+<dl>
+  <dt>Report</dt><dd>{{ run.report.name }}</dd>
+  <dt>Status</dt><dd>{{ run.status }}</dd>
+  <dt>Triggered</dt><dd>{{ run.triggered_by }}</dd>
+  <dt>Started</dt><dd>{{ run.started_at }}</dd>
+  <dt>Finished</dt><dd>{{ run.finished_at or "—" }}</dd>
+</dl>
+{% if run.status == "success" %}
+<a href="/reports/runs/{{ run.id }}/download" role="button">Download output</a>
+{% elif run.error %}
+<article><strong>Error:</strong> <code>{{ run.error }}</code></article>
+{% endif %}
+<p><a href="/">← Back to dashboard</a></p>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}New schedule{% endblock %}
+{% block content %}
+<h1>New schedule</h1>
+{% if not reports %}
+<article>You need a report first.</article>
+{% else %}
+<form method="post" action="/schedules/new">
+  <label>Report
+    <select name="report_id" required>
+      {% for r in reports %}<option value="{{ r.id }}">{{ r.name }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Cron expression (5 fields: <code>min hour dom month dow</code>)
+    <input name="cron_expr" placeholder="0 8 * * 1" required>
+    <small>Examples: <code>0 8 * * 1</code> = Monday 08:00; <code>*/5 * * * *</code> = every 5 minutes.</small>
+  </label>
+  <label>Recipients (comma-separated)
+    <input name="recipients" placeholder="alice@example.com, bob@example.com">
+  </label>
+  <label>Email subject <input name="subject"></label>
+  <label><input type="checkbox" name="enabled" checked> Enabled</label>
+  <button type="submit">Create</button>
+  <a href="/schedules" role="button" class="secondary">Cancel</a>
+</form>
+{% endif %}
+{% endblock %}

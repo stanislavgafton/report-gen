@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<header>
+  <h1>Reports</h1>
+  <p><a href="/reports/new" role="button">+ New report</a></p>
+</header>
+{% if items %}
+<table>
+  <thead><tr><th>Name</th><th>Source</th><th>Format</th><th>Template</th><th></th></tr></thead>
+  <tbody>
+    {% for r in items %}
+    <tr>
+      <td>{{ r.name }}</td>
+      <td>{{ r.data_source.name }}</td>
+      <td>{{ r.output_format }}</td>
+      <td>{{ r.template_name or "(default)" }}</td>
+      <td>
+        <form method="post" action="/reports/{{ r.id }}/run" style="display:inline">
+          <button type="submit">Run now</button>
+        </form>
+        <form method="post" action="/reports/{{ r.id }}/delete" style="display:inline"
+              onsubmit="return confirm('Delete report?')">
+          <button type="submit" class="contrast">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p><em>No reports yet.</em></p>
+{% endif %}
+{% endblock %}

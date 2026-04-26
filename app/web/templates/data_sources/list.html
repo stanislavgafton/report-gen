@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Data sources{% endblock %}
+{% block content %}
+<header>
+  <h1>Data sources</h1>
+  <p><a href="/data-sources/new" role="button">+ New SQL source</a></p>
+</header>
+
+{% if message %}
+<article class="{{ 'contrast' if message[0] == 'ok' else '' }}">{{ message[1] }}</article>
+{% endif %}
+
+<h2>Upload CSV / Excel</h2>
+<form method="post" action="/uploads" enctype="multipart/form-data">
+  <label>Name <input name="name" required></label>
+  <label>File <input type="file" name="file" accept=".csv,.xlsx,.xls" required></label>
+  <label>Notes <input name="notes"></label>
+  <button type="submit">Upload</button>
+</form>
+
+<h2>Existing</h2>
+{% if items %}
+<table>
+  <thead><tr><th>Name</th><th>Kind</th><th>URI / file</th><th>Notes</th><th></th></tr></thead>
+  <tbody>
+    {% for ds in items %}
+    <tr>
+      <td>{{ ds.name }}</td>
+      <td>{{ ds.kind }}</td>
+      <td><code>{{ ds.uri }}</code></td>
+      <td>{{ ds.notes }}</td>
+      <td>
+        <form method="post" action="/data-sources/{{ ds.id }}/test" style="display:inline">
+          <button type="submit" class="secondary">Test</button>
+        </form>
+        <form method="post" action="/data-sources/{{ ds.id }}/delete" style="display:inline"
+              onsubmit="return confirm('Delete data source?')">
+          <button type="submit" class="contrast">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p><em>No data sources yet.</em></p>
+{% endif %}
+{% endblock %}

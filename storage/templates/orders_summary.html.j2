@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{ title }}</title>
+  <style>
+    @page { size: A4; margin: 18mm; }
+    body { font-family: "Helvetica", sans-serif; color: #1f1f1f; }
+    h1 { color: #003366; margin-bottom: 0; }
+    .sub { color: #666; margin-top: 4px; font-size: 10pt; }
+    table { width: 100%; border-collapse: collapse; margin-top: 18px; font-size: 10pt; }
+    th { background: #003366; color: white; text-align: left; padding: 8px; }
+    td { padding: 6px 8px; border-bottom: 1px solid #eee; }
+    tr:nth-child(even) td { background: #fafafa; }
+    .total { font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>{{ title }}</h1>
+  <div class="sub">{{ row_count }} orders &middot; generated {{ generated_at }}</div>
+  <table>
+    <thead>
+      <tr>{% for col in columns %}<th>{{ col }}</th>{% endfor %}</tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr>
+        {% for col in columns %}<td>{{ row[col] }}</td>{% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</body>
+</html>

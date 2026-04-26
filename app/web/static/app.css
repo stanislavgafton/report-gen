@@ -1,0 +1,3 @@
+main.container { padding-top: 1.5rem; padding-bottom: 3rem; }
+table code { font-size: 0.85em; }
+form button + a, form button + button { margin-left: 0.4rem; }
