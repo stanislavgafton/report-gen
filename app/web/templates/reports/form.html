@@ -32,6 +32,52 @@
       <option value="html">HTML</option>
     </select>
   </label>
+
+  <h2>Analysis</h2>
+  <label>Report type
+    <select name="kind" onchange="document.getElementById('analysis-fields').style.display = this.value === 'custom' ? 'none' : 'block';">
+      <option value="custom">Custom (use the query above)</option>
+      <option value="sales">Sales report</option>
+      <option value="expense">Expense report</option>
+    </select>
+  </label>
+  <div id="analysis-fields" style="display:none">
+    <div class="grid">
+      <label>Date column <input name="date_column" placeholder="order_date"></label>
+      <label>Amount column <input name="amount_column" placeholder="total"></label>
+      <label>Category column <input name="category_column" placeholder="product"></label>
+    </div>
+    <div class="grid">
+      <label>Default date from <input type="date" name="date_from"></label>
+      <label>Default date to <input type="date" name="date_to"></label>
+      <label>Time grain
+        <select name="time_grain">
+          <option value="D">Day</option>
+          <option value="W">Week</option>
+          <option value="M" selected>Month</option>
+          <option value="Q">Quarter</option>
+          <option value="Y">Year</option>
+        </select>
+      </label>
+    </div>
+    <label>Default categories (comma separated, optional)
+      <input name="categories">
+    </label>
+    <label>Top N categories <input type="number" name="top_n" value="10" min="0"></label>
+    <fieldset>
+      <legend>Metrics</legend>
+      <label><input type="checkbox" name="metrics" value="sum" checked> Sum (totals)</label>
+      <label><input type="checkbox" name="metrics" value="mean" checked> Mean (average)</label>
+      <label><input type="checkbox" name="metrics" value="count" checked> Count</label>
+    </fieldset>
+    <fieldset>
+      <legend>Charts</legend>
+      <label><input type="checkbox" name="charts" value="trend_line" checked> Trend line</label>
+      <label><input type="checkbox" name="charts" value="category_bar" checked> Category bar</label>
+      <label><input type="checkbox" name="charts" value="category_pie"> Category pie</label>
+    </fieldset>
+  </div>
+
   <button type="submit">Create</button>
   <a href="/reports" role="button" class="secondary form-cancel">Cancel</a>
 </form>

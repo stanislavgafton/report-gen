@@ -1,0 +1,19 @@
+Sales export - DO NOT EDIT
+Generated 2026-04-30
+order_date,product,region,quantity,total
+2026-03-01,Widget A,North,10,$1,250.00
+2026-03-02,"Widget B",South,5,"$ 800.00"
+2026-03-03,Widget A,East,-,$430.00
+2026-03-04,Widget C,West,8,N/A
+2026-03-05,Widget B,Central,12,null
+
+2026-03-06,Widget café,North,3,"$210.50"
+2026-03-07,"Widget "broken,South,4,$95.00
+2026-03-08,Widget D,East,7,$612.40,EXTRA,FIELDS
+2026-03-09,Widget A,West,2,$88.00
+
+2026-03-10,Widget C,Central,6,(123.45)
+2026-03-11,Widget B,North,9,$1,002.75
+2026-03-12,Widget A,South,4,-
+2026-03-13,Widget D,East,11,$455.20
+2026-03-14,Widget café,West,5,$310.00

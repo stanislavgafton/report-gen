@@ -10,6 +10,9 @@
   <dt>Triggered</dt><dd>{{ run.triggered_by }}</dd>
   <dt>Started</dt><dd>{{ run.started_at }}</dd>
   <dt>Finished</dt><dd>{{ run.finished_at or "—" }}</dd>
+  {% if run.parameters and run.parameters != "{}" %}
+  <dt>Parameters</dt><dd><code>{{ run.parameters }}</code></dd>
+  {% endif %}
 </dl>
 {% if run.warnings %}
 <article class="warnings">

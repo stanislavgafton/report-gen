@@ -21,14 +21,39 @@ _env = SandboxedEnvironment(
 )
 
 
-def render_html(df: pd.DataFrame, *, title: str, template_name: str = "") -> str:
-    name = template_name or DEFAULT_TEMPLATE
+def render_html(
+    df: pd.DataFrame,
+    *,
+    title: str,
+    template_name: str = "",
+    analysis=None,
+    kind: str = "custom",
+) -> str:
+    if template_name:
+        name = template_name
+    elif kind in {"sales", "expense"}:
+        name = f"{kind}.html.j2"
+    else:
+        name = DEFAULT_TEMPLATE
     template = _env.get_template(name)
-    return template.render(
+    ctx = dict(
         title=title,
         df=df,
         rows=df.to_dict(orient="records"),
         columns=list(df.columns),
         row_count=len(df),
         generated_at=datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+        analysis=analysis,
+        kind=kind,
     )
+    if analysis is not None:
+        ctx.update(
+            summary=analysis.summary,
+            by_category=analysis.by_category.to_dict(orient="records"),
+            by_category_columns=list(analysis.by_category.columns),
+            by_time=analysis.by_time.to_dict(orient="records"),
+            by_time_columns=list(analysis.by_time.columns),
+            charts=analysis.chart_specs,
+            effective=analysis.effective,
+        )
+    return template.render(**ctx)

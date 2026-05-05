@@ -10,10 +10,35 @@ from __future__ import annotations
 import csv
 import io
 import json
+import re
 from pathlib import Path
 from typing import Any
 
 import pandas as pd
+
+_CURRENCY_RE = re.compile(r"[\s,$€£¥₹₽]")
+
+
+def _to_currency(series: pd.Series) -> pd.Series:
+    def parse(v):
+        if v is None or (isinstance(v, float) and pd.isna(v)):
+            return pd.NA
+        if isinstance(v, (int, float)):
+            return float(v)
+        s = str(v).strip()
+        if not s:
+            return pd.NA
+        negative = s.startswith("(") and s.endswith(")")
+        if negative:
+            s = s[1:-1]
+        s = _CURRENCY_RE.sub("", s)
+        try:
+            n = float(s)
+        except ValueError:
+            return pd.NA
+        return -n if negative else n
+
+    return series.map(parse).astype("Float64")
 
 
 DEFAULT_CONFIG: dict[str, Any] = {
@@ -188,6 +213,8 @@ def apply_rules(df: pd.DataFrame, cfg: dict) -> tuple[pd.DataFrame, list[str]]:
             df[col] = pd.to_datetime(df[col], errors="coerce", format=fmt)
         elif target == "string":
             df[col] = df[col].astype("string")
+        elif target == "currency":
+            df[col] = _to_currency(df[col])
         else:
             warnings.append(f"dtypes: unknown type '{target}' for '{col}'")
             continue

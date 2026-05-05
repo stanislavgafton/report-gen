@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{ title }}</title>
+  <style>
+    body { font-family: "Helvetica", "Arial", sans-serif; color: #222; font-size: 11pt; margin: 24px; }
+    h1 { margin: 0 0 8px; font-size: 24pt; color: #8a2a2a; }
+    .subtitle { color: #666; margin-bottom: 24px; }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 16px 0 24px; }
+    .kpi { padding: 14px 16px; background: #fbf4f4; border-left: 4px solid #8a2a2a; }
+    .kpi .label { font-size: 9pt; text-transform: uppercase; letter-spacing: 0.5px; color: #666; }
+    .kpi .value { font-size: 20pt; font-weight: 600; }
+    h2 { font-size: 14pt; margin-top: 28px; color: #8a2a2a; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    th, td { padding: 6px 8px; border-bottom: 1px solid #ddd; text-align: left; }
+    th { background: #f4f4f4; font-weight: 600; }
+    tr:nth-child(even) td { background: #fafafa; }
+    .chart { margin: 12px 0 24px; }
+    .footer { color: #888; font-size: 9pt; margin-top: 32px; font-style: italic; }
+  </style>
+</head>
+<body>
+  <h1>{{ title }}</h1>
+  <p class="subtitle">
+    {% if effective and effective.filters %}
+      {% if effective.filters.date_from or effective.filters.date_to %}
+        Period: {{ effective.filters.date_from or "—" }} → {{ effective.filters.date_to or "—" }}.
+      {% endif %}
+      {% if effective.filters.categories %}
+        Filtered to: {{ effective.filters.categories | join(", ") }}.
+      {% endif %}
+    {% endif %}
+  </p>
+
+  {% if summary %}
+  <div class="kpis">
+    <div class="kpi"><div class="label">Total expenses</div><div class="value">{{ "%.2f" | format(summary.total or 0) }}</div></div>
+    <div class="kpi"><div class="label">Average</div><div class="value">{{ "%.2f" | format(summary.average or 0) }}</div></div>
+    <div class="kpi"><div class="label">Items</div><div class="value">{{ summary.count or 0 }}</div></div>
+    <div class="kpi"><div class="label">Largest</div><div class="value">{{ "%.2f" | format(summary.maximum or 0) }}</div></div>
+  </div>
+  {% endif %}
+
+  {% if charts %}
+  <h2>Charts</h2>
+  {% for c in charts %}
+    <div class="chart">
+      {% if c.html %}{{ c.html | safe }}{% elif c.png_b64 %}<img src="data:image/png;base64,{{ c.png_b64 }}" alt="{{ c.title }}" style="max-width:100%">{% endif %}
+    </div>
+  {% endfor %}
+  {% endif %}
+
+  {% if by_category %}
+  <h2>By category</h2>
+  <table>
+    <thead><tr>{% for col in by_category_columns %}<th>{{ col }}</th>{% endfor %}</tr></thead>
+    <tbody>
+      {% for row in by_category %}
+      <tr>{% for col in by_category_columns %}<td>{{ row[col] }}</td>{% endfor %}</tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  {% if by_time %}
+  <h2>Spend over time</h2>
+  <table>
+    <thead><tr>{% for col in by_time_columns %}<th>{{ col }}</th>{% endfor %}</tr></thead>
+    <tbody>
+      {% for row in by_time %}
+      <tr>{% for col in by_time_columns %}<td>{{ row[col] }}</td>{% endfor %}</tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  <p class="footer">{{ row_count }} rows · generated {{ generated_at }}</p>
+</body>
+</html>

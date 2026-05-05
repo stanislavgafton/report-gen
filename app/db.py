@@ -22,6 +22,9 @@ def get_session() -> Iterator[Session]:
 _NEW_COLUMNS: list[tuple[str, str, str]] = [
     ("data_sources", "cleaning_config", "TEXT NOT NULL DEFAULT '{}'"),
     ("runs", "warnings", "TEXT NOT NULL DEFAULT ''"),
+    ("runs", "parameters", "TEXT NOT NULL DEFAULT '{}'"),
+    ("reports", "kind", "TEXT NOT NULL DEFAULT 'custom'"),
+    ("reports", "analysis_config", "TEXT NOT NULL DEFAULT '{}'"),
 ]
 
 

@@ -27,6 +27,7 @@ class Run(Base):
     output_path: Mapped[str] = mapped_column(Text, default="")
     error: Mapped[str] = mapped_column(Text, default="")
     warnings: Mapped[str] = mapped_column(Text, default="")
+    parameters: Mapped[str] = mapped_column(Text, default="{}")
     triggered_by: Mapped[str] = mapped_column(String(32), default="manual")  # manual | schedule
 
     report: Mapped[Report] = relationship()

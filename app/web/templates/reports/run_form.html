@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Run: {{ report.name }}{% endblock %}
+{% block content %}
+<header>
+  <h1>Run: {{ report.name }}</h1>
+  <p>Type: <strong>{{ report.kind or "custom" }}</strong> · Source: {{ report.data_source.name }} · Format: {{ report.output_format }}</p>
+</header>
+
+{% if error %}
+<article><strong>Error loading data source:</strong> <code>{{ error }}</code></article>
+{% endif %}
+
+<form method="post" action="/reports/{{ report.id }}/run">
+  {% if report.kind != "custom" %}
+  <h2>Filters</h2>
+  <p><small>Saved values are pre-filled. Anything you change here applies to this run only.</small></p>
+  <div class="grid">
+    <label>Date from
+      <input type="date" name="date_from" value="{{ cfg.filters.date_from or '' }}">
+    </label>
+    <label>Date to
+      <input type="date" name="date_to" value="{{ cfg.filters.date_to or '' }}">
+    </label>
+    <label>Time grain
+      <select name="time_grain">
+        {% for g, label in [("D","Day"),("W","Week"),("M","Month"),("Q","Quarter"),("Y","Year")] %}
+        <option value="{{ g }}" {% if cfg.time_grain == g %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  </div>
+  {% if categories %}
+  <fieldset>
+    <legend>Categories ({{ cfg.category_column }})</legend>
+    {% for c in categories %}
+    <label style="display:inline-block; margin-right:0.8rem">
+      <input type="checkbox" name="categories" value="{{ c }}"
+             {% if c in cfg.filters.categories %}checked{% endif %}>
+      {{ c }}
+    </label>
+    {% endfor %}
+  </fieldset>
+  {% elif cfg.category_column %}
+  <p><em>No category values found in the source.</em></p>
+  {% endif %}
+  {% else %}
+  <p><em>This is a custom report — no filter UI. The saved query will run as-is.</em></p>
+  {% endif %}
+
+  <button type="submit">Run report</button>
+  <a href="/reports" role="button" class="secondary form-cancel">Cancel</a>
+</form>
+{% endblock %}

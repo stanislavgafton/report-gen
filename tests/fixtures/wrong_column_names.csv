@@ -1,0 +1,11 @@
+﻿  Order Date  ,Prod_Name,revenue ($),Notes,Notes
+2026-02-01,Widget A,"$1,250.00",first batch,n/a
+2026-02-02,Widget B,"$ 875.50",,n/a
+2026-02-03,Widget A,"$2,030.10",bulk order,n/a
+2026-02-04,Widget C,"$430.00",,n/a
+2026-02-05,Widget B,"$1,002.75",retail,n/a
+2026-02-06,Widget D,"$  88.00",sample,n/a
+2026-02-07,Widget A,"$1,540.99",,n/a
+2026-02-08,Widget C,"$612.40",refund pending,n/a
+2026-02-09,Widget B,"$2,200.00",bulk order,n/a
+2026-02-10,Widget D,"$95.25",,n/a

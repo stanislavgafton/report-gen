@@ -17,11 +17,11 @@ form button + a, form button + button { margin-left: 0.4rem; }
 .preview-scroll table { font-size: 0.85rem; }
 
 .brand {
-  font-family: "Caveat", "Segoe Script", "Comic Sans MS", cursive;
-  font-weight: 700;
-  font-size: 2.4rem;
+  font-family: "Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 900;
+  font-size: 2.2rem;
   line-height: 1;
-  letter-spacing: 1px;
+  letter-spacing: 2px;
   text-transform: uppercase;
   color: var(--pico-primary, #003366);
   text-decoration: none;

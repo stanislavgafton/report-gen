@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
@@ -5,12 +6,39 @@ from fastapi.responses import FileResponse, RedirectResponse
 from sqlalchemy.orm import Session
 
 from app.config import settings
+from app.connectors import get_connector
 from app.db import get_session
 from app.models import DataSource, Report, Run
+from app.reports import analysis as analysis_mod
 from app.reports.runner import run_report
 from app.web.templating import templates
 
 router = APIRouter(prefix="/reports")
+
+
+def _parse_csv_field(value: str) -> list[str]:
+    return [v.strip() for v in (value or "").split(",") if v.strip()]
+
+
+def _build_analysis_config(form: dict) -> dict:
+    metrics = form.getlist("metrics") if hasattr(form, "getlist") else (form.get("metrics") or [])
+    charts = form.getlist("charts") if hasattr(form, "getlist") else (form.get("charts") or [])
+    return {
+        "kind": form.get("kind") or "custom",
+        "date_column": (form.get("date_column") or "").strip(),
+        "amount_column": (form.get("amount_column") or "").strip(),
+        "category_column": (form.get("category_column") or "").strip(),
+        "filters": {
+            "date_from": (form.get("date_from") or "").strip(),
+            "date_to": (form.get("date_to") or "").strip(),
+            "categories": _parse_csv_field(form.get("categories") or ""),
+        },
+        "groupby": _parse_csv_field(form.get("groupby") or ""),
+        "time_grain": (form.get("time_grain") or "M").strip() or "M",
+        "metrics": list(metrics) or ["sum", "mean", "count"],
+        "charts": list(charts) or ["trend_line", "category_bar"],
+        "top_n": int(form.get("top_n") or 10),
+    }
 
 
 @router.get("")
@@ -31,33 +59,65 @@ def new_form(request: Request, session: Session = Depends(get_session)):
 
 
 @router.post("/new")
-def create(
-    name: str = Form(...),
-    title: str = Form(""),
-    data_source_id: int = Form(...),
-    query: str = Form(""),
-    template_name: str = Form(""),
-    output_format: str = Form("pdf"),
-    session: Session = Depends(get_session),
-):
+async def create(request: Request, session: Session = Depends(get_session)):
+    form = await request.form()
+    cfg = _build_analysis_config(form)
     r = Report(
-        name=name,
-        title=title,
-        data_source_id=data_source_id,
-        query=query,
-        template_name=template_name,
-        output_format=output_format,
+        name=form.get("name") or "",
+        title=form.get("title") or "",
+        data_source_id=int(form.get("data_source_id")),
+        query=form.get("query") or "",
+        template_name=form.get("template_name") or "",
+        output_format=form.get("output_format") or "pdf",
+        kind=cfg["kind"],
+        analysis_config=json.dumps(cfg),
     )
     session.add(r)
     session.commit()
     return RedirectResponse("/reports", status_code=303)
 
 
+@router.get("/{report_id}/run")
+def run_form(report_id: int, request: Request, session: Session = Depends(get_session)):
+    report = session.get(Report, report_id)
+    if report is None:
+        raise HTTPException(404)
+    cfg = analysis_mod.merge_config(report.analysis_config)
+    categories: list[str] = []
+    error: str | None = None
+    if report.kind != "custom" and cfg.get("category_column"):
+        try:
+            connector = get_connector(report.data_source)
+            df = connector.load("")
+            categories = analysis_mod.distinct_categories(df, cfg)
+        except Exception as e:  # noqa: BLE001
+            error = f"{type(e).__name__}: {e}"
+    return templates.TemplateResponse(
+        request,
+        "reports/run_form.html",
+        {"report": report, "cfg": cfg, "categories": categories, "error": error},
+    )
+
+
 @router.post("/{report_id}/run")
-def run_now(report_id: int, session: Session = Depends(get_session)):
+async def run_now(report_id: int, request: Request, session: Session = Depends(get_session)):
     if session.get(Report, report_id) is None:
         raise HTTPException(404)
-    run = run_report(report_id, triggered_by="manual")
+    form = await request.form()
+    overrides: dict = {}
+    df = form.get("date_from")
+    dt = form.get("date_to")
+    if df:
+        overrides["date_from"] = df
+    if dt:
+        overrides["date_to"] = dt
+    cats = form.getlist("categories") if hasattr(form, "getlist") else form.get("categories")
+    if cats:
+        overrides["categories"] = list(cats)
+    grain = form.get("time_grain")
+    if grain:
+        overrides["time_grain"] = grain
+    run = run_report(report_id, triggered_by="manual", overrides=overrides or None)
     return RedirectResponse(f"/reports/runs/{run.id}", status_code=303)
 
 
